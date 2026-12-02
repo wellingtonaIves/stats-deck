@@ -1,0 +1,23 @@
+{
+  "name": "stats-deck",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "vue-cli-service serve --mode development",
+    "serve": "vue-cli-service serve --mode development",
+    "build": "vue-cli-service build"
+  },
+  "dependencies": {
+    "vue": "^2.6.14"
+  },
+  "devDependencies": {
+    "@babel/eslint-parser": "^7.28.4",
+    "@vue/cli-service": "^4.5.0",
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-prettier": "^5.2.1",
+    "eslint-plugin-vue": "^9.32.0",
+    "prettier": "^3.3.3",
+    "vue-eslint-parser": "^9.4.3",
+    "vue-template-compiler": "2.7.16"
+  }
+}

@@ -1,0 +1,740 @@
+{
+  "demo": true,
+  "updatedAt": null,
+  "sizes": {
+    "2": {
+      "matches": [
+        {
+          "player": "Demo 1",
+          "kills": 24,
+          "assists": 5,
+          "deaths": 11,
+          "score": 54,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 2,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 2",
+          "kills": 21,
+          "assists": 6,
+          "deaths": 12,
+          "score": 51,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 2,
+          "result": "victory",
+          "won": true
+        }
+      ],
+      "top-kills": [
+        {
+          "player": "Demo 1",
+          "kills": 24,
+          "assists": 5,
+          "deaths": 11,
+          "score": 54,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 2,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 2",
+          "kills": 21,
+          "assists": 6,
+          "deaths": 12,
+          "score": 51,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 2,
+          "result": "victory",
+          "won": true
+        }
+      ],
+      "top-kda": [
+        {
+          "player": "Demo 1",
+          "kills": 24,
+          "assists": 5,
+          "deaths": 11,
+          "score": 54,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 2,
+          "result": "victory",
+          "won": true,
+          "kda": 2.64
+        },
+        {
+          "player": "Demo 2",
+          "kills": 21,
+          "assists": 6,
+          "deaths": 12,
+          "score": 51,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 2,
+          "result": "victory",
+          "won": true,
+          "kda": 2.25
+        }
+      ],
+      "total-kill": [
+        {
+          "player": "Demo 1",
+          "kills": 24,
+          "totalKills": 24,
+          "kda": 2.64,
+          "matchesCount": 1
+        },
+        {
+          "player": "Demo 2",
+          "kills": 21,
+          "totalKills": 21,
+          "kda": 2.25,
+          "matchesCount": 1
+        }
+      ],
+      "maps": [
+        {
+          "map": "Mirage",
+          "matchesCount": 1,
+          "victories": 1,
+          "defeats": 0,
+          "draws": 0
+        }
+      ]
+    },
+    "3": {
+      "matches": [
+        {
+          "player": "Demo 1",
+          "kills": 24,
+          "assists": 5,
+          "deaths": 11,
+          "score": 54,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 3,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 2",
+          "kills": 21,
+          "assists": 6,
+          "deaths": 12,
+          "score": 51,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 3,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 3",
+          "kills": 18,
+          "assists": 7,
+          "deaths": 13,
+          "score": 48,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 3,
+          "result": "victory",
+          "won": true
+        }
+      ],
+      "top-kills": [
+        {
+          "player": "Demo 1",
+          "kills": 24,
+          "assists": 5,
+          "deaths": 11,
+          "score": 54,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 3,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 2",
+          "kills": 21,
+          "assists": 6,
+          "deaths": 12,
+          "score": 51,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 3,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 3",
+          "kills": 18,
+          "assists": 7,
+          "deaths": 13,
+          "score": 48,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 3,
+          "result": "victory",
+          "won": true
+        }
+      ],
+      "top-kda": [
+        {
+          "player": "Demo 1",
+          "kills": 24,
+          "assists": 5,
+          "deaths": 11,
+          "score": 54,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 3,
+          "result": "victory",
+          "won": true,
+          "kda": 2.64
+        },
+        {
+          "player": "Demo 2",
+          "kills": 21,
+          "assists": 6,
+          "deaths": 12,
+          "score": 51,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 3,
+          "result": "victory",
+          "won": true,
+          "kda": 2.25
+        },
+        {
+          "player": "Demo 3",
+          "kills": 18,
+          "assists": 7,
+          "deaths": 13,
+          "score": 48,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 3,
+          "result": "victory",
+          "won": true,
+          "kda": 1.92
+        }
+      ],
+      "total-kill": [
+        {
+          "player": "Demo 1",
+          "kills": 24,
+          "totalKills": 24,
+          "kda": 2.64,
+          "matchesCount": 1
+        },
+        {
+          "player": "Demo 2",
+          "kills": 21,
+          "totalKills": 21,
+          "kda": 2.25,
+          "matchesCount": 1
+        },
+        {
+          "player": "Demo 3",
+          "kills": 18,
+          "totalKills": 18,
+          "kda": 1.92,
+          "matchesCount": 1
+        }
+      ],
+      "maps": [
+        {
+          "map": "Mirage",
+          "matchesCount": 1,
+          "victories": 1,
+          "defeats": 0,
+          "draws": 0
+        }
+      ]
+    },
+    "4": {
+      "matches": [
+        {
+          "player": "Demo 1",
+          "kills": 24,
+          "assists": 5,
+          "deaths": 11,
+          "score": 54,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 4,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 2",
+          "kills": 21,
+          "assists": 6,
+          "deaths": 12,
+          "score": 51,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 4,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 3",
+          "kills": 18,
+          "assists": 7,
+          "deaths": 13,
+          "score": 48,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 4,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 4",
+          "kills": 15,
+          "assists": 8,
+          "deaths": 14,
+          "score": 45,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 4,
+          "result": "victory",
+          "won": true
+        }
+      ],
+      "top-kills": [
+        {
+          "player": "Demo 1",
+          "kills": 24,
+          "assists": 5,
+          "deaths": 11,
+          "score": 54,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 4,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 2",
+          "kills": 21,
+          "assists": 6,
+          "deaths": 12,
+          "score": 51,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 4,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 3",
+          "kills": 18,
+          "assists": 7,
+          "deaths": 13,
+          "score": 48,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 4,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 4",
+          "kills": 15,
+          "assists": 8,
+          "deaths": 14,
+          "score": 45,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 4,
+          "result": "victory",
+          "won": true
+        }
+      ],
+      "top-kda": [
+        {
+          "player": "Demo 1",
+          "kills": 24,
+          "assists": 5,
+          "deaths": 11,
+          "score": 54,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 4,
+          "result": "victory",
+          "won": true,
+          "kda": 2.64
+        },
+        {
+          "player": "Demo 2",
+          "kills": 21,
+          "assists": 6,
+          "deaths": 12,
+          "score": 51,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 4,
+          "result": "victory",
+          "won": true,
+          "kda": 2.25
+        },
+        {
+          "player": "Demo 3",
+          "kills": 18,
+          "assists": 7,
+          "deaths": 13,
+          "score": 48,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 4,
+          "result": "victory",
+          "won": true,
+          "kda": 1.92
+        },
+        {
+          "player": "Demo 4",
+          "kills": 15,
+          "assists": 8,
+          "deaths": 14,
+          "score": 45,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 4,
+          "result": "victory",
+          "won": true,
+          "kda": 1.64
+        }
+      ],
+      "total-kill": [
+        {
+          "player": "Demo 1",
+          "kills": 24,
+          "totalKills": 24,
+          "kda": 2.64,
+          "matchesCount": 1
+        },
+        {
+          "player": "Demo 2",
+          "kills": 21,
+          "totalKills": 21,
+          "kda": 2.25,
+          "matchesCount": 1
+        },
+        {
+          "player": "Demo 3",
+          "kills": 18,
+          "totalKills": 18,
+          "kda": 1.92,
+          "matchesCount": 1
+        },
+        {
+          "player": "Demo 4",
+          "kills": 15,
+          "totalKills": 15,
+          "kda": 1.64,
+          "matchesCount": 1
+        }
+      ],
+      "maps": [
+        {
+          "map": "Mirage",
+          "matchesCount": 1,
+          "victories": 1,
+          "defeats": 0,
+          "draws": 0
+        }
+      ]
+    },
+    "5": {
+      "matches": [
+        {
+          "player": "Demo 1",
+          "kills": 24,
+          "assists": 5,
+          "deaths": 11,
+          "score": 54,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 5,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 2",
+          "kills": 21,
+          "assists": 6,
+          "deaths": 12,
+          "score": 51,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 5,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 3",
+          "kills": 18,
+          "assists": 7,
+          "deaths": 13,
+          "score": 48,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 5,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 4",
+          "kills": 15,
+          "assists": 8,
+          "deaths": 14,
+          "score": 45,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 5,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 5",
+          "kills": 12,
+          "assists": 9,
+          "deaths": 15,
+          "score": 42,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 5,
+          "result": "victory",
+          "won": true
+        }
+      ],
+      "top-kills": [
+        {
+          "player": "Demo 1",
+          "kills": 24,
+          "assists": 5,
+          "deaths": 11,
+          "score": 54,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 5,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 2",
+          "kills": 21,
+          "assists": 6,
+          "deaths": 12,
+          "score": 51,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 5,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 3",
+          "kills": 18,
+          "assists": 7,
+          "deaths": 13,
+          "score": 48,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 5,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 4",
+          "kills": 15,
+          "assists": 8,
+          "deaths": 14,
+          "score": 45,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 5,
+          "result": "victory",
+          "won": true
+        },
+        {
+          "player": "Demo 5",
+          "kills": 12,
+          "assists": 9,
+          "deaths": 15,
+          "score": 42,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 5,
+          "result": "victory",
+          "won": true
+        }
+      ],
+      "top-kda": [
+        {
+          "player": "Demo 1",
+          "kills": 24,
+          "assists": 5,
+          "deaths": 11,
+          "score": 54,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 5,
+          "result": "victory",
+          "won": true,
+          "kda": 2.64
+        },
+        {
+          "player": "Demo 2",
+          "kills": 21,
+          "assists": 6,
+          "deaths": 12,
+          "score": 51,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 5,
+          "result": "victory",
+          "won": true,
+          "kda": 2.25
+        },
+        {
+          "player": "Demo 3",
+          "kills": 18,
+          "assists": 7,
+          "deaths": 13,
+          "score": 48,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 5,
+          "result": "victory",
+          "won": true,
+          "kda": 1.92
+        },
+        {
+          "player": "Demo 4",
+          "kills": 15,
+          "assists": 8,
+          "deaths": 14,
+          "score": 45,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 5,
+          "result": "victory",
+          "won": true,
+          "kda": 1.64
+        },
+        {
+          "player": "Demo 5",
+          "kills": 12,
+          "assists": 9,
+          "deaths": 15,
+          "score": 42,
+          "map": "Mirage",
+          "date": "01/01/2026 20:00",
+          "matchScore": "13:9",
+          "validPlayersCount": 5,
+          "result": "victory",
+          "won": true,
+          "kda": 1.4
+        }
+      ],
+      "total-kill": [
+        {
+          "player": "Demo 1",
+          "kills": 24,
+          "totalKills": 24,
+          "kda": 2.64,
+          "matchesCount": 1
+        },
+        {
+          "player": "Demo 2",
+          "kills": 21,
+          "totalKills": 21,
+          "kda": 2.25,
+          "matchesCount": 1
+        },
+        {
+          "player": "Demo 3",
+          "kills": 18,
+          "totalKills": 18,
+          "kda": 1.92,
+          "matchesCount": 1
+        },
+        {
+          "player": "Demo 4",
+          "kills": 15,
+          "totalKills": 15,
+          "kda": 1.64,
+          "matchesCount": 1
+        },
+        {
+          "player": "Demo 5",
+          "kills": 12,
+          "totalKills": 12,
+          "kda": 1.4,
+          "matchesCount": 1
+        }
+      ],
+      "maps": [
+        {
+          "map": "Mirage",
+          "matchesCount": 1,
+          "victories": 1,
+          "defeats": 0,
+          "draws": 0
+        }
+      ]
+    }
+  }
+}
