@@ -169,9 +169,17 @@
                 <tr v-if="item.type === 'separator'" :key="item.key" class="match-separator">
                   <td :colspan="tableColumns.length">
                     <span>{{ item.label }}</span>
+                    <button v-if="!demo && item.match.matchScore" type="button" class="text-button match-detail-toggle"
+                      :aria-expanded="!!activeDetail && activeDetail.date === item.match.date"
+                      @click="toggleDetails(item.match)">Detalhes</button>
                   </td>
                 </tr>
 
+                <tr v-else-if="item.type === 'details'" :key="item.key">
+                  <td :colspan="tableColumns.length" class="match-detail-cell">
+                    <MatchDetails :match="activeDetail" @close="closeDetails" />
+                  </td>
+                </tr>
                 <tr v-else :key="item.key" :class="rowClasses(item.row)">
                   <td
                     v-for="column in tableColumns"
@@ -192,7 +200,10 @@
 
 <script>
 import { readStats } from './stats';
+import MatchDetails from './MatchDetails.vue';
+import { dateSortValue, isLocalMatchDate } from './match-date.mjs';
 export default {
+  components: { MatchDetails },
   data() {
     return {
       views: [
@@ -225,6 +236,7 @@ export default {
 
 
       dados: [],
+      activeDetail: null,
       filtro: '',
       tamanhoEstatistica: 5,
       endpointAtual: '/match',
@@ -305,7 +317,11 @@ export default {
             type: 'separator',
             key: `separator-${groupKey || index}`,
             label: this.formatMatchSeparator(row),
+            match: row,
           });
+          if (this.activeDetail && this.activeDetail.date === row.date) {
+            rows.push({ type: 'details', key: 'details-' + groupKey });
+          }
           lastGroupKey = groupKey;
         }
 
@@ -406,6 +422,22 @@ export default {
     },
   },
   methods: {
+    closeDetails() {
+      const from = this.detailTrigger;
+      this.activeDetail = null;
+      if (from) this.$nextTick(() => { if (from.isConnected) from.focus(); });
+    },
+    toggleDetails(row) {
+      if (this.activeDetail && this.activeDetail.date === row.date) {
+        this.closeDetails();
+        return;
+      }
+      this.detailTrigger = document.activeElement;
+      this.activeDetail = {
+        date: row.date, map: row.map, matchScore: row.matchScore,
+        players: [...new Set(this.dados.filter(r => r.date === row.date && r.map === row.map).map(r => r.player))],
+      };
+    },
     normalizeError(error) {
       if (!error) {
         return 'Erro desconhecido.';
@@ -425,6 +457,7 @@ export default {
     },
 
     async buscarDados(endpoint) {
+      this.activeDetail = null;
       this.endpointAtual = endpoint;
       this.loading = true;
       this.errorMessage = '';
@@ -444,6 +477,7 @@ export default {
     },
 
     formatDate(value) {
+      if (isLocalMatchDate(value)) return value;
       if (!value) {
         return '';
       }
@@ -487,6 +521,7 @@ export default {
     },
 
     getMatchGroupKey(value, fallbackIndex) {
+      if (isLocalMatchDate(value)) return value;
       if (!value) {
         return `no-date-${fallbackIndex}`;
       }
@@ -500,19 +535,7 @@ export default {
       return this.formatDate(date);
     },
 
-    getDateSortValue(value) {
-      if (!value) {
-        return 0;
-      }
-
-      const date = new Date(value);
-
-      if (Number.isNaN(date.getTime())) {
-        return 0;
-      }
-
-      return date.getTime();
-    },
+    getDateSortValue: dateSortValue,
 
     formatMatchSeparator(row) {
       const formatted = this.formatDate(row && row.date);
@@ -1226,4 +1249,6 @@ textarea {
     justify-self: start;
   }
 }
+.match-detail-toggle { margin-left: .75rem; }
+.stats-table td.match-detail-cell { padding: 0; }
 </style>
