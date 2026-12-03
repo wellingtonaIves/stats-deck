@@ -29,14 +29,14 @@
             <span>Visão atual</span>
             <strong>{{ activeViewLabel }}</strong>
           </div>
-          <div class="meta-chip">
-            <span>Jogadores por partida</span>
-            <strong>{{ tamanhoEstatistica }} válidos</strong>
+          <div v-if="!showSpecial" class="meta-chip">
+            <span>Tamanho do grupo</span>
+            <strong>{{ activeGroupSize || 'Todos' }}</strong>
           </div>
         </div>
       </header>
 
-      <section class="card spotlight-card">
+      <section v-if="!showSpecial" class="card spotlight-card">
         <div class="section-head">
           <div>
             <p class="section-kicker">Destaques</p>
@@ -70,20 +70,32 @@
           </div>
         </div>
 
-        <div class="view-tabs" role="tablist" aria-label="Visões de estatística">
+        <div class="view-tabs" role="group" aria-label="Visões de estatística">
           <button
             v-for="view in views"
             :key="view.endpoint"
             type="button"
             class="view-tab"
-            :class="{ 'is-active': endpointAtual === view.endpoint }"
+            :class="{ 'is-active': !showSpecial && currentView.endpoint === view.endpoint }"
+            :aria-pressed="!showSpecial && currentView.endpoint === view.endpoint"
             @click="buscarDados(view.endpoint)"
           >
             {{ view.label }}
           </button>
+          <button type="button" class="view-tab" :class="{ 'is-active': showUtility }" :aria-pressed="showUtility"
+            @click="showUtility = true; showDuel = false">
+            Rankings
+          </button>
+          <button type="button" class="view-tab" :class="{ 'is-active': showDuel }" :aria-pressed="showDuel"
+            @click="showDuel = true; showUtility = false">
+            Duelo
+          </button>
         </div>
       </section>
 
+      <UtilityRanking v-if="showUtility" />
+      <DuelView v-else-if="showDuel" />
+      <template v-else>
       <section class="card filters-card">
         <div class="filters-grid">
           <label class="field" for="match-filter">
@@ -97,16 +109,41 @@
           </label>
 
           <label class="field" for="size-filter">
-            <span>Partidas com mínimo de jogadores válidos</span>
+            <span>Tamanho do grupo</span>
             <div class="select-row">
-              <select id="size-filter" v-model.number="tamanhoEstatistica">
+              <select id="size-filter" v-model.number="activeGroupSize">
+                <option v-if="isMapsView" :value="0">Todos os tamanhos</option>
                 <option :value="2">2</option>
                 <option :value="3">3</option>
                 <option :value="4">4</option>
                 <option :value="5">5</option>
               </select>
-              <span class="field-hint">Refina a leitura da visão atual</span>
+              <span class="field-hint">{{ isMapsView && !mapGroupSize ? 'Grupos de 2 a 5 jogadores' : 'Número exato de jogadores do grupo' }}</span>
             </div>
+          </label>
+
+          <label v-if="isRecordsView" class="field" for="record-order">
+            <span>Recorde por</span>
+            <select id="record-order" :value="endpointAtual" @change="buscarDados($event.target.value)">
+              <option value="/match/top-kills">Kills na partida</option>
+              <option value="/match/top-kda">KDA na partida</option>
+            </select>
+          </label>
+          <label v-else-if="isTotalKillView" class="field" for="player-order">
+            <span>Ordenar jogadores por</span>
+            <select id="player-order" v-model="playerOrder">
+              <option value="totalKills">Total de kills</option>
+              <option value="killsPerMatch">Kills por partida</option>
+              <option value="kda">KDA geral</option>
+              <option value="matchesCount">Partidas</option>
+            </select>
+          </label>
+          <label v-else-if="isMapsView" class="field" for="map-order">
+            <span>Ordenar mapas por</span>
+            <select id="map-order" v-model="mapOrder">
+              <option value="matchesCount">Partidas</option>
+              <option value="winRate">Taxa de vitória</option>
+            </select>
           </label>
         </div>
 
@@ -116,8 +153,8 @@
             <strong>{{ loading ? '...' : dadosFiltrados.length }}</strong>
           </article>
           <article class="stat-card">
-            <span>Endpoint</span>
-            <strong>{{ endpointAtual }}</strong>
+            <span>Fonte</span>
+            <strong>{{ demo ? 'Demonstração' : 'Steam' }}</strong>
           </article>
           <article class="stat-card">
             <span>Busca</span>
@@ -169,17 +206,9 @@
                 <tr v-if="item.type === 'separator'" :key="item.key" class="match-separator">
                   <td :colspan="tableColumns.length">
                     <span>{{ item.label }}</span>
-                    <button v-if="!demo && item.match.matchScore" type="button" class="text-button match-detail-toggle"
-                      :aria-expanded="!!activeDetail && activeDetail.date === item.match.date"
-                      @click="toggleDetails(item.match)">Detalhes</button>
                   </td>
                 </tr>
 
-                <tr v-else-if="item.type === 'details'" :key="item.key">
-                  <td :colspan="tableColumns.length" class="match-detail-cell">
-                    <MatchDetails :match="activeDetail" @close="closeDetails" />
-                  </td>
-                </tr>
                 <tr v-else :key="item.key" :class="rowClasses(item.row)">
                   <td
                     v-for="column in tableColumns"
@@ -194,55 +223,56 @@
           </table>
         </div>
       </section>
+      </template>
     </main>
   </div>
 </template>
 
 <script>
 import { readStats } from './stats';
-import MatchDetails from './MatchDetails.vue';
+import UtilityRanking from './UtilityRanking.vue';
+import DuelView from './DuelView.vue';
 import { dateSortValue, isLocalMatchDate } from './match-date.mjs';
 export default {
-  components: { MatchDetails },
+  components: { UtilityRanking, DuelView },
   data() {
     return {
       views: [
         {
-          label: 'Todos',
+          label: 'Partidas',
           endpoint: '/match',
           description: 'Visão geral consolidada das partidas.',
         },
         {
-          label: 'Top Kills',
+          label: 'Recordes',
           endpoint: '/match/top-kills',
-          description: 'Ranking focado em volume de eliminações.',
+          description: 'Melhores atuações em uma única partida. Alterne entre kills e KDA.',
         },
         {
-          label: 'Top KDA',
-          endpoint: '/match/top-kda',
-          description: 'Melhor relação entre impacto e sobrevivência.',
-        },
-        {
-          label: 'Total Kill',
+          label: 'Jogadores',
           endpoint: '/match/total-kill',
-          description: 'Agregado de desempenho por total de kills.',
+          description: 'Totais e médias no histórico do grupo. Compare volume de jogo e kills por partida.',
         },
         {
           label: 'Mapas',
           endpoint: '/match/maps',
-          description: 'Leitura por mapa e taxa de resultados.',
+          description: 'Resultados do grupo por mapa. A taxa de vitória divide as vitórias por todas as partidas, incluindo empates.',
         },
       ],
 
 
       dados: [],
-      activeDetail: null,
+      showUtility: false,
+      showDuel: false,
       filtro: '',
       tamanhoEstatistica: 5,
       endpointAtual: '/match',
       loading: false,
       demo: true,
       requestVersion: 0,
+      playerOrder: 'totalKills',
+      mapOrder: 'matchesCount',
+      mapGroupSize: 0,
 
       errorMessage: '',
 
@@ -254,26 +284,39 @@ export default {
   },
   computed: {
     currentView() {
-      return this.views.find((view) => view.endpoint === this.endpointAtual) || this.views[0];
+      const endpoint = this.isRecordsView ? '/match/top-kills' : this.endpointAtual;
+      return this.views.find((view) => view.endpoint === endpoint) || this.views[0];
+    },
+    activeGroupSize: {
+      get() { return this.isMapsView ? this.mapGroupSize : this.tamanhoEstatistica; },
+      set(value) {
+        if (this.isMapsView) this.mapGroupSize = value;
+        else this.tamanhoEstatistica = value;
+      },
+    },
+    isRecordsView() {
+      return ['/match/top-kills', '/match/top-kda'].includes(this.endpointAtual);
     },
     isDefaultView() {
       return this.endpointAtual === '/match';
     },
+    showSpecial() { return this.showUtility || this.showDuel; },
     activeViewLabel() {
-      return this.currentView.label;
+      return this.showDuel ? 'Duelo' : this.showUtility ? 'Rankings' : this.currentView.label;
     },
     viewDescription() {
       return this.currentView.description;
     },
     spotlightLabel() {
       if (this.isMapsView) {
-        return 'Métricas por mapa';
+        return this.mapOrder === 'winRate' ? 'Taxa de vitória' : 'Mapas mais jogados';
       }
 
       if (this.isTotalKillView) {
-        return 'KDA e partidas';
+        return { totalKills: 'Total de kills', killsPerMatch: 'Kills por partida', kda: 'KDA geral', matchesCount: 'Partidas' }[this.playerOrder];
       }
 
+      if (this.isRecordsView) return this.endpointAtual === '/match/top-kda' ? 'KDA na partida' : 'Kills na partida';
       return 'Desempenho geral';
     },
     isMapsView() {
@@ -289,16 +332,18 @@ export default {
       const term = this.filtro.toLowerCase();
 
       if (this.isMapsView) {
-        return this.dados.filter((j) => j.map && j.map.toLowerCase().includes(term));
+        const rows = this.dados.filter((j) => j.map && j.map.toLowerCase().includes(term));
+        return this.mapOrder === 'winRate' ? this.sortByMetric(rows, this.mapOrder) : rows;
       }
 
-      return this.dados.filter((j) => j.player && j.player.toLowerCase().includes(term));
+      const rows = this.dados.filter((j) => j.player && j.player.toLowerCase().includes(term));
+      return this.isTotalKillView ? this.sortByMetric(rows, this.playerOrder) : rows;
     },
     displayRows() {
       if (!this.isDefaultView) {
         return this.dadosFiltrados.map((row, index) => ({
           type: 'row',
-          key: row.id || row.player || row.map || index,
+          key: row.id || `${row.player || row.map || 'row'}-${index}`,
           row,
         }));
       }
@@ -317,17 +362,13 @@ export default {
             type: 'separator',
             key: `separator-${groupKey || index}`,
             label: this.formatMatchSeparator(row),
-            match: row,
           });
-          if (this.activeDetail && this.activeDetail.date === row.date) {
-            rows.push({ type: 'details', key: 'details-' + groupKey });
-          }
           lastGroupKey = groupKey;
         }
 
         rows.push({
           type: 'row',
-          key: row.id || row.player || row.map || index,
+          key: row.id || `${row.player || row.map || 'row'}-${index}`,
           row,
         });
       });
@@ -339,7 +380,7 @@ export default {
 
       return [...this.dadosFiltrados]
         .map((row, index) => {
-          const metric = Number.parseFloat(row[metricKey]);
+          const metric = this.metricValue(row, metricKey);
 
           return {
             row,
@@ -354,7 +395,7 @@ export default {
           rank: rankIndex + 1,
           title: this.getSpotlightTitle(entry.row, entry.index),
           subtitle: this.getSpotlightSubtitle(entry.row),
-          value: this.formatSpotlightValue(entry.metric),
+          value: metricKey === 'winRate' ? this.formatPercent(entry.metric) : this.formatSpotlightValue(entry.metric),
         }));
     },
     hasKdaColumn() {
@@ -378,14 +419,16 @@ export default {
           { key: 'victories', label: 'Vitórias', align: 'right' },
           { key: 'defeats', label: 'Derrotas', align: 'right' },
           { key: 'draws', label: 'Empates', align: 'right' },
+          { key: 'winRate', label: 'Taxa de vitória', align: 'right' },
         ];
       }
 
       if (this.isTotalKillView) {
         return [
           { key: 'player', label: 'Jogador', align: 'left' },
-          { key: 'totalKills', label: 'Total Kills', align: 'right' },
-          { key: 'kda', label: 'KDA', align: 'right' },
+          { key: 'totalKills', label: 'Total de kills', align: 'right' },
+          { key: 'killsPerMatch', label: 'Kills por partida', align: 'right' },
+          { key: 'kda', label: 'KDA geral', align: 'right' },
           { key: 'matchesCount', label: 'Partidas', align: 'right' },
         ];
       }
@@ -420,24 +463,11 @@ export default {
     tamanhoEstatistica() {
       this.buscarDados(this.endpointAtual);
     },
+    mapGroupSize() {
+      this.buscarDados(this.endpointAtual);
+    },
   },
   methods: {
-    closeDetails() {
-      const from = this.detailTrigger;
-      this.activeDetail = null;
-      if (from) this.$nextTick(() => { if (from.isConnected) from.focus(); });
-    },
-    toggleDetails(row) {
-      if (this.activeDetail && this.activeDetail.date === row.date) {
-        this.closeDetails();
-        return;
-      }
-      this.detailTrigger = document.activeElement;
-      this.activeDetail = {
-        date: row.date, map: row.map, matchScore: row.matchScore,
-        players: [...new Set(this.dados.filter(r => r.date === row.date && r.map === row.map).map(r => r.player))],
-      };
-    },
     normalizeError(error) {
       if (!error) {
         return 'Erro desconhecido.';
@@ -457,13 +487,14 @@ export default {
     },
 
     async buscarDados(endpoint) {
-      this.activeDetail = null;
+      this.showUtility = false;
+      this.showDuel = false;
       this.endpointAtual = endpoint;
       this.loading = true;
       this.errorMessage = '';
       const requestVersion = ++this.requestVersion;
       try {
-        const result = await readStats(endpoint, this.tamanhoEstatistica);
+        const result = await readStats(endpoint, this.activeGroupSize);
         if (requestVersion !== this.requestVersion) return;
         this.dados = result.rows;
         this.demo = result.demo;
@@ -498,7 +529,33 @@ export default {
       }).format(date);
     },
 
+    metricValue(row, key) {
+      let raw = key === 'totalKills' || key === 'killsPerMatch' ? this.getTotalKills(row) : row[key];
+      if (key === 'winRate') raw = row.victories;
+      const value = raw === null || raw === undefined || raw === '' ? NaN : Number(raw);
+      if (!Number.isFinite(value)) return null;
+      if (key !== 'killsPerMatch' && key !== 'winRate') return value;
+      const count = Number(row.matchesCount);
+      return count > 0 ? (key === 'winRate' ? 100 : 1) * value / count : null;
+    },
+
+    sortByMetric(rows, key) {
+      const score = row => { const value = this.metricValue(row, key); return value === null ? -Infinity : value; };
+      return [...rows].sort((a,b) =>
+        score(b) - score(a) ||
+        (Number(b.matchesCount) || 0) - (Number(a.matchesCount) || 0));
+    },
+
+    formatPercent(value) {
+      return value === null ? '-' : new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(value) + '%';
+    },
+
     formatCell(row, key) {
+      if (key === 'killsPerMatch') {
+        const average = this.metricValue(row, key);
+        return average === null ? '-' : new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(average);
+      }
+      if (key === 'winRate') return this.formatPercent(this.metricValue(row, key));
       const value = row && row[key];
 
       if (value === undefined || value === null || value === '') {
@@ -612,18 +669,14 @@ export default {
 
     getSpotlightMetricKey() {
       if (this.isMapsView) {
-        return 'matchesCount';
+        return this.mapOrder;
       }
 
       if (this.isTotalKillView) {
-        return 'kda';
+        return this.playerOrder;
       }
 
       if (this.endpointAtual === '/match/top-kda') {
-        return 'kda';
-      }
-
-      if (this.endpointAtual === '/match/total-kill') {
         return 'kda';
       }
 

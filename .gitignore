@@ -3,3 +3,6 @@ dist/
 .local-logs/
 .env*
 *.log
+.wrangler/
+.dev.vars*
+/worker/wrangler.jsonc

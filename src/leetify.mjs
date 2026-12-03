@@ -5,7 +5,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const verifiedLinks = Object.freeze({
   '07/11/2026 01:12|cache': '788c18bc-d188-419c-93f2-599f28f5d632',
 });
-export const normalizeMap = map => String(map || '').trim().toLowerCase().replace(/^de_/, '');
+export const normalizeMap = map => String(map || '').trim().toLowerCase().replace(/^de_/, '').replace(/^dust ii$/, 'dust2');
 const normalizeName = name => String(name || '').normalize('NFC').trim().toLowerCase();
 export const matchKey = match => match.date + '|' + normalizeMap(match.map);
 export const sourceLink = id => matchUrl + id + '/details-general';
@@ -38,6 +38,16 @@ function sortedScore(values) {
   return values.map(Number).sort((a,b)=>a-b).join(':');
 }
 
+export function matchSignature(row, fromLeetify = false) {
+  const date = fromLeetify ? localMinute(row.finished_at) : row.date;
+  const map = normalizeMap(fromLeetify ? row.map_name : row.map);
+  const scores = fromLeetify
+    ? (Array.isArray(row.team_scores) ? row.team_scores.map(team => team.score) : [])
+    : String(row.matchScore || '').split(':');
+  const score = sortedScore(scores);
+  return date && map && score ? [date, map, score].join('|') : null;
+}
+
 export function verifyMatch(expected, match) {
   const expectedScore = sortedScore(String(expected.matchScore || '').split(':'));
   const receivedScore = sortedScore(Array.isArray(match.team_scores) ? match.team_scores.map(team => team.score) : []);
@@ -60,16 +70,24 @@ export function verifyMatch(expected, match) {
   return group;
 }
 
-export async function loadLeetifyMatch(id, match, signal, fetcher = fetch) {
+export async function fetchLeetifyDetails(id, signal, fetcher = fetch) {
   if (!uuid.test(id)) throw new Error('Link ou ID do Leetify inválido.');
   const r = await fetcher(apiUrl + id, { signal, cache: 'no-store', credentials: 'omit' });
-  if (r.status === 429) throw new Error('Limite de consultas do Leetify. Tente novamente daqui a pouco.');
+  if (r.status === 429) {
+    const error = new Error('Limite de consultas do Leetify. Tente novamente daqui a pouco.');
+    error.code = 'LEETIFY_RATE_LIMIT';
+    throw error;
+  }
   if (r.status === 401 || r.status === 403 || r.status === 404)
     throw new Error('Essa partida não está disponível pela API pública do Leetify.');
   if (!r.ok) throw new Error('Leetify indisponível no momento. Tente novamente.');
   const details = await r.json();
   if (details.id !== id) throw new Error('O Leetify retornou uma partida diferente.');
-  return verifyMatch(match, details);
+  return details;
+}
+
+export async function loadLeetifyMatch(id, match, signal, fetcher = fetch) {
+  return verifyMatch(match, await fetchLeetifyDetails(id,signal,fetcher));
 }
 
 const number = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
