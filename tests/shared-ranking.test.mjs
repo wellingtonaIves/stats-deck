@@ -11,9 +11,9 @@ const fake = (now = Date.now()) => ({
     id, rows:[{name:'Player',expected:1,available:1,value:2,steamId:'not public'}],
   })),
 });
-function ctx() {
+function ctx(flags = {}) {
   let value, expiry;
-  const env = {RANKING_WRITE_TOKEN:token,RANKING:{
+  const env = {...flags,RANKING_WRITE_TOKEN:token,RANKING:{
     get:async () => value,
     put:async (key, raw, options) => {value=JSON.parse(raw); expiry=options.expiration;},
   }};
@@ -93,4 +93,29 @@ test('accepts a historical recorte beyond the initial 20 matches', async () => {
   const out=await (await c.read()).json();
   assert.equal(out.confirmed,122);
   assert.equal(out.bySize[5][0].rows[0].expected,122);
+});
+
+test('HTTPS public duel aggregates require an explicit opt-in and preserve the original expiry', async () => {
+  const s = fake();
+  s.matches[0].groupSize = 2;
+  for (const board of s.boards) {
+    board.rows.push({...board.rows[0], name:'Other'});
+  }
+  s.duels = [{names:['Other','Player'], groups:{2:{matches:1,metrics:{he:[1,12,20,10,20]}}}}];
+  const disabled=ctx(), publicCache=ctx({PUBLIC_DUEL_AGGREGATES:true});
+  assert.equal((await disabled.write(s)).status,400);
+  disabled.value=s;
+  assert.equal((await (await disabled.read()).json()).duels,undefined);
+  assert.equal((await publicCache.read()).headers.get('x-stats-deck-duels'),'aggregates-v1');
+  assert.equal((await publicCache.write(s,token,'https://wellingtonaives.github.io')).status,401);
+  const saved=await publicCache.write(s);
+  assert.equal(saved.status,200);
+  assert.equal((await saved.json()).duelPairs,1);
+  assert.equal(publicCache.expiry,Math.floor(s.expiresAt/1000));
+  const out=await (await publicCache.read('https://wellingtonaives.github.io')).json();
+  assert.deepEqual(out.duels,s.duels);
+  assert.equal(out.boards[0].rows[0].steamId,undefined);
+  const expired=fake(Date.now()-maxAge);
+  publicCache.value={...s,fetchedAt:expired.fetchedAt,expiresAt:expired.expiresAt};
+  assert.deepEqual(await (await publicCache.read()).json(),{state:'expired'});
 });

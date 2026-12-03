@@ -4,6 +4,7 @@
   "main": "index.mjs",
   "compatibility_date": "2026-12-02",
   "observability": { "enabled": false },
+  "vars": { "PUBLIC_DUEL_AGGREGATES": false },
   "kv_namespaces": [
     { "binding": "RANKING", "id": "00000000000000000000000000000000" }
   ]

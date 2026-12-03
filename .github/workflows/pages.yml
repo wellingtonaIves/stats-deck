@@ -16,7 +16,13 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npm run build
+      - name: Build read-only Pages site
+        env:
+          VUE_APP_STATS_DECK_PAGES: 'true'
+          VUE_APP_UTILITY_API_URL: ${{ vars.VUE_APP_UTILITY_API_URL }}
+        run: |
+          node --input-type=module -e "import { requirePagesRankingUrl } from './src/ranking-endpoint.mjs'; requirePagesRankingUrl(process.env.VUE_APP_UTILITY_API_URL)"
+          npm run build
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

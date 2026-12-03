@@ -23,7 +23,7 @@
         </select>
       </label>
     </div>
-    <p v-if="loading" role="status">Carregando histórico local…</p>
+    <p v-if="loading" role="status">Carregando histórico de partidas.</p>
     <p v-if="error" role="alert">{{ error }}</p>
     <template v-if="!loading && left && right">
       <h3>Histórico de partidas</h3>
@@ -44,9 +44,9 @@
         <summary>Ver partidas em comum</summary>
         <ul><li v-for="m in steam.matches" :key="m.key">{{ m.date }} · {{ m.map }} · {{ m.score }}</li></ul>
       </details>
-      <template v-if="localEndpoint">
+      <template v-if="sharedEndpoint">
         <h3>Métricas da Leetify</h3>
-        <p v-if="!pairs" class="duel-note">Ainda não há dados de Duelo no cache local. Essas métricas entram na próxima coleta compatível, sem consulta ao abrir esta aba.</p>
+        <p v-if="!pairs" class="duel-note">Ainda não há dados de Duelo no cache compartilhado. Essas métricas entram na próxima coleta compatível, sem consulta ao abrir esta aba.</p>
         <p v-else-if="!enriched.matches" class="duel-note">Nenhuma partida do par confirmada neste recorte da Leetify.</p>
         <p v-if="enriched.matches">{{ enriched.matches }} partidas em comum confirmadas. O destaque exige ao menos 3 partidas com dados para os dois jogadores, além da amostra mínima da métrica, quando houver.</p>
           <div class="duel-table-wrap">
@@ -75,19 +75,14 @@ import {buildSteamDuels, steamDuel, duelNick, duelSizes} from './duel.mjs';
 import {leetifyDuel,duelLeetifyMetrics,featuredDuelIds} from './duel-leetify.mjs';
 import {cleanSnapshot} from './shared-ranking.mjs';
 import {describeCounts} from './ranking-counts.mjs';
+import {rankingEndpoint} from './ranking-endpoint.mjs';
 
 const fmt = new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2});
-const loopback = new Set(['127.0.0.1','localhost']);
-function localUrl() {
-  try {
-    const url = new URL('/ranking',process.env.VUE_APP_UTILITY_API_URL);
-    return loopback.has(window.location.hostname) && url.protocol==='http:' &&
-      loopback.has(url.hostname) && !url.username && !url.password ? url.href : '';
-  } catch { return ''; }
-}
+const sharedEndpoint = rankingEndpoint(process.env.VUE_APP_UTILITY_API_URL,
+  window.location.hostname, process.env.VUE_APP_STATS_DECK_PAGES === 'true');
 export default {
   data:()=>({left:'',right:'',size:0,sizes:duelSizes,matches:[],pairs:null,loading:true,error:'',
-    logo:process.env.BASE_URL+'leetify-attribution.png',localEndpoint:localUrl()}),
+    logo:process.env.BASE_URL+'leetify-attribution.png',sharedEndpoint}),
   computed:{
     names() {
       const unique = new Map();
@@ -106,7 +101,7 @@ export default {
   async mounted() {
     this.controller = new AbortController();
     const {signal} = this.controller;
-    if(this.localEndpoint) this.readLocal(signal);
+    if(this.sharedEndpoint) this.readShared(signal);
     try {
       const reports=await Promise.all(duelSizes.map(size=>readStats('/match',size)));
       if(signal.aborted)return;
@@ -144,11 +139,11 @@ export default {
       const a=row.values[i], b=row.values[1-i];
       return Number.isFinite(a) && Number.isFinite(b) && (row.lowerBetter?a<b:a>b) && this.display(a,row)!==this.display(b,row);
     },
-    async readLocal(signal){
+    async readShared(signal){
       try {
-        const r=await fetch(this.localEndpoint,{cache:'no-store',credentials:'omit',redirect:'error',signal});
+        const r=await fetch(this.sharedEndpoint,{cache:'no-store',credentials:'omit',redirect:'error',signal});
         if(!r.ok)return;
-        const snapshot=cleanSnapshot(await r.json(),{localDuels:true});
+        const snapshot=cleanSnapshot(await r.json(),{allowDuels:true});
         if(signal.aborted || !snapshot || !snapshot.duels || snapshot.expiresAt<=Date.now())return;
         this.pairs=snapshot.duels;
         this.expiry=setTimeout(()=>{this.pairs=null;},snapshot.expiresAt-Date.now());

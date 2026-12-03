@@ -13,6 +13,14 @@ async function main() {
   if (!local && !process.argv.includes('--confirm-public-ranking')) throw new Error('A leitura do ranking publicado é pública. Confirme com --confirm-public-ranking.');
   const token = process.env.RANKING_WRITE_TOKEN;
   if (!token || token.length < 32) throw new Error('Defina RANKING_WRITE_TOKEN no ambiente, fora do Git.');
+  const allowDuels = local || process.argv.includes('--include-duels');
+  if (!local && allowDuels) {
+    const response = await fetch(url, {redirect:'error', signal:AbortSignal.timeout(10000)});
+    await response.body?.cancel();
+    if (!response.ok || response.headers.get('X-Stats-Deck-Duels') !== 'aggregates-v1') {
+      throw new Error('O Worker ainda não aceita agregados públicos de Duelo. Nenhuma partida foi consultada.');
+    }
+  }
   const data = JSON.parse(await readFile(new URL('../public/data/stats.json', import.meta.url), 'utf8'));
   if (data.demo) throw new Error('Configure o histórico real do Especial antes de atualizar.');
   const rows = [2,3,4,5].flatMap(n => data.sizes[n].matches).map(row => ({ ...row, map:canonicalSteamMap(row.map) }));
@@ -116,8 +124,8 @@ async function main() {
     fetchedAt, expiresAt:fetchedAt + maxAge, matches:sources,
     confirmed:Object.keys(results).length,
     boards:boardsFor(matches), bySize,
-    ...(local ? {duels:collectDuelPairs(matches,results)} : {}),
-  },{localDuels:local});
+    ...(allowDuels ? {duels:collectDuelPairs(matches,results)} : {}),
+  },{allowDuels});
   if (!snapshot) throw new Error('Sem ranking válido. O cache anterior não foi alterado.');
   const response = await fetch(url, {
     method:'PUT', redirect:'error', signal:AbortSignal.timeout(20000),
@@ -126,7 +134,8 @@ async function main() {
   });
   if (!response.ok) throw new Error('Falha na atualização do cache: HTTP ' + response.status);
   const result = await response.json();
-  if (result.state !== 'saved' || result.confirmed !== snapshot.confirmed || result.expiresAt !== snapshot.expiresAt) {
+  if (result.state !== 'saved' || result.confirmed !== snapshot.confirmed || result.expiresAt !== snapshot.expiresAt ||
+      (!local && allowDuels && result.duelPairs !== snapshot.duels.length)) {
     throw new Error('A API não confirmou o salvamento do ranking.');
   }
   console.log(result.confirmed + '/' + matches.length + ' publicadas no cache até ' +
