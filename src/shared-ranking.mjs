@@ -9,7 +9,7 @@ const count = (n, max = 200) => Number.isInteger(n) && n >= 0 && n <= max;
 const short = (s, length) => typeof s === 'string' && s.length > 0 && s.length <= length;
 const metricSets = [utilityMetrics, originalRankingMetrics, volumeRankingMetrics, rankingMetrics];
 
-export function cleanSnapshot(input, {localDuels = false} = {}) {
+export function cleanSnapshot(input, {localDuels = false, allowDuels = localDuels} = {}) {
   if (!input || !Number.isSafeInteger(input.fetchedAt) || input.expiresAt !== input.fetchedAt + maxAge ||
       !Array.isArray(input.matches) || !count(input.matches.length) || !input.matches.length ||
       !count(input.confirmed, input.matches.length) || !input.confirmed ||
@@ -45,7 +45,7 @@ export function cleanSnapshot(input, {localDuels = false} = {}) {
     }
   }
   let duels;
-  if (localDuels && input.duels !== undefined) {
+  if (allowDuels && input.duels !== undefined) {
     duels = cleanDuelPairs(input.duels,matches,boards[0].rows.map(row=>row.name));
     if (!duels) return null;
   }

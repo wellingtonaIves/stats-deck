@@ -37,13 +37,17 @@ export default {
     const origin = request.headers.get('origin');
     const localDuels = env.LOCAL_DUEL_PREVIEW === true && url.hostname === '127.0.0.1' &&
       (!origin || ['http://127.0.0.1:8083','http://localhost:8083'].includes(origin));
+    const publicDuels = ['true', true].includes(env.PUBLIC_DUEL_AGGREGATES) &&
+      url.protocol === 'https:' && !['localhost','127.0.0.1'].includes(url.hostname);
+    const allowDuels = localDuels || publicDuels;
+    if (publicDuels) headers['X-Stats-Deck-Duels'] = 'aggregates-v1';
     if (origins.has(origin)) headers['Access-Control-Allow-Origin'] = origin;
     const reply = (body, status=200) => Response.json(body, {status, headers});
     if (url.pathname !== '/ranking') return reply({error:'Not found'},404);
     if (request.method === 'GET') {
       try {
         const raw = await env.RANKING.get(key, 'json');
-        const data = cleanSnapshot(raw,{localDuels});
+        const data = cleanSnapshot(raw,{allowDuels});
         return reply(data && data.expiresAt > Date.now() ? data : {state:'expired'});
       } catch {
         return reply({error:'Cache indisponível'},503);
@@ -54,7 +58,9 @@ export default {
     if (origin || !(await authorized(request, env.RANKING_WRITE_TOKEN))) return reply({error:'Unauthorized'},401);
     let data;
     try {
-      data = cleanSnapshot(await readSmallJson(request),{localDuels});
+      const raw = await readSmallJson(request);
+      if (raw?.duels !== undefined && !allowDuels) return reply({error:'Duel aggregates disabled'},400);
+      data = cleanSnapshot(raw,{allowDuels});
     } catch {
       return reply({error:'Invalid JSON'},400);
     }
@@ -64,7 +70,7 @@ export default {
     }
     try {
       await env.RANKING.put(key, JSON.stringify(data), {expiration:Math.floor(data.expiresAt / 1000)});
-      return reply({state:'saved', confirmed:data.confirmed, expiresAt:data.expiresAt});
+      return reply({state:'saved', confirmed:data.confirmed, expiresAt:data.expiresAt, ...(data.duels ? {duelPairs:data.duels.length} : {})});
     } catch {
       return reply({error:'Não foi possível atualizar o cache'},503);
     }

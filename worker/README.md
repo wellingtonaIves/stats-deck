@@ -24,8 +24,14 @@ O script aguarda quando a Leetify limita consultas. Envie somente quando quiser 
 
 ## Frontend
 
-Defina VUE_APP_UTILITY_API_URL com a URL base do Worker antes de npm.cmd run build (GitHub Pages: futura variável de build, sem segredo). Com essa URL a aba lê o ranking ao abrir e avisa se estiver vazio/expirado. Sem essa configuração a prévia mantém o piloto original. Nenhum deploy do front é feito por estes comandos.
+Em Settings → Secrets and variables → Actions → Variables, crie `VUE_APP_UTILITY_API_URL` com a URL base HTTPS do Worker, sem `/ranking`. É uma URL pública, não um segredo. O workflow GitHub Pages exige essa variável. Após o merge, rode o workflow manualmente na main. O botão do piloto só funciona na prévia local sem Worker.
 
 ## Duelo
 
-O histórico do Stats Deck funciona no Pages. Os agregados da Leetify por dupla são calculados em uma coleta local e não são enviados ao Worker público nem salvos no Git. Use scripts/preview-ranking-worker.mjs para a prévia com o cache por dupla. A configuração real do KV fica apenas no seu computador.
+O histórico básico funciona sem cache. Para liberar o Duelo avançado no Pages, configure `"vars": { "PUBLIC_DUEL_AGGREGATES": true }` no `worker/wrangler.jsonc` local e faça o deploy do Worker. A flag fica desativada por padrão. Com ela ligada, qualquer pessoa com a URL pode ler os agregados ainda válidos: CORS não é autenticação.
+
+Para atualizar Rankings e Duelo na mesma coleta do Especial (janeiro a novembro de 2026), após o deploy do Worker e com RANKING_API_URL e RANKING_WRITE_TOKEN no ambiente:
+
+    node scripts/update-utility-ranking.mjs --confirm-public-ranking --jan-nov-2026 --include-duels
+
+A coleta só começa se o Worker aceitar agregados. Não publica respostas brutas, Steam IDs, token nem o override local de jogador. Sem cache válido, a interface avisa e não recalcula. Não há cron nem dados da Leetify no Git.

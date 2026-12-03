@@ -2,12 +2,12 @@
   <section class="card utility" aria-labelledby="utility-title">
     <header class="utility-head">
       <div>
-        <p class="section-kicker">Piloto · Competitivo Especial</p>
+        <p class="section-kicker">Competitivo Especial</p>
         <h2 id="utility-title">Rankings</h2>
         <p v-if="matches.length">Recorte com {{ matches.length }} partidas do Especial no histórico do Stats Deck.</p>
         <p v-else>Compare o desempenho do grupo nas partidas do Competitivo Especial.</p>
       </div>
-      <button type="button" class="view-tab is-active" v-if="!sharedApi" :disabled="busy" @click="run">
+      <button type="button" class="view-tab is-active" v-if="allowPilot" :disabled="busy" @click="run">
         {{ busy ? 'Consultando…' : started ? 'Atualizar ranking' : 'Calcular ranking' }}
       </button>
     </header>
@@ -25,6 +25,7 @@
       <span v-if="busy"> · {{ processed }}/{{ matches.length }} verificadas<span v-if="waiting"> · Pausa por limite da Leetify. A consulta retoma sozinha.</span></span>
       <span v-else-if="visibleMatches.length"> · {{ visibleMatches[visibleMatches.length - 1].date }} a {{ visibleMatches[0].date }}</span>
     </div>
+    <p v-if="!sharedApi && !allowPilot" role="status">Ranking compartilhado ainda não configurado.</p>
     <p v-if="sharedApi && busy" role="status">Carregando ranking compartilhado…</p>
     <p v-if="sharedApi && !busy && !matches.length && !error" role="status">Ranking aguardando atualização.</p>
     <p v-if="sharedSnapshot" class="utility-unit">Disponível até {{ sharedExpiry }} (Brasília).</p>
@@ -111,7 +112,7 @@
           </li>
         </ul>
       </details>
-      <p class="utility-unit">Os rankings usam os dados da Leetify. Rei do CT e Rei do TR mostram a média do rating da Leetify por partida. O dano de HE é estimado a partir da média por granada; dano de molotov não está disponível na API. {{ sharedApi ? 'Cache compartilhado com validade limitada.' : 'Nada é salvo.' }}</p>
+      <p class="utility-unit">Os rankings usam os dados da Leetify. Rei do CT e Rei do TR mostram a média do rating da Leetify por partida. O dano de HE é estimado a partir da média por granada; dano de molotov não está disponível na API. {{ sharedApi ? 'Cache compartilhado com validade limitada.' : 'Dados da Leetify não são gravados no Git.' }}</p>
     </template>
     <a href="https://leetify.com/" target="_blank" rel="noopener noreferrer">
       <img class="utility-logo" :src="logo" alt="Data Provided by Leetify">
@@ -123,14 +124,19 @@
 import { readStats } from './stats';
 import { describeCounts } from './ranking-counts.mjs';
 import { cleanSnapshot } from './shared-ranking.mjs';
-const sharedApi = process.env.VUE_APP_UTILITY_API_URL || '';
+import { rankingEndpoint } from './ranking-endpoint.mjs';
+
+const pages = process.env.VUE_APP_STATS_DECK_PAGES === 'true';
+const host = window.location.hostname;
+const sharedApi = rankingEndpoint(process.env.VUE_APP_UTILITY_API_URL, host, pages);
+const allowPilot = !sharedApi && !pages && ['127.0.0.1', 'localhost'].includes(host);
 const isPerformance = board => [...performanceMetrics,...detailPerformanceMetrics].some(metric=>metric.id===board.id);
 import { loadLeetifyMatch, matchKey, sourceLink, formatMetric } from './leetify.mjs';
 import { latestPremierMatches, discoverPremierLinks, rankUtility, rankingMetrics, performanceMetrics, detailPerformanceMetrics, multikillTotalBoards, usageMetrics, minimumMatches, fetchWithRateLimit, rankingGroupSizes, matchesByGroupSize } from './utility-ranking.mjs';
 
 export default {
   data: () => ({
-    sharedApi, sharedSnapshot: null, busy: false, started: false, matches: [], results: {}, error: '', controller: null, waiting: false,
+    sharedApi, allowPilot, sharedSnapshot: null, busy: false, started: false, matches: [], results: {}, error: '', controller: null, waiting: false,
     pointerReference: null, focusReference: null,
     groupSize: 0, groupSizes: rankingGroupSizes, minimum: minimumMatches, logo: process.env.BASE_URL + 'leetify-attribution.png',
   }),
@@ -212,8 +218,8 @@ export default {
       const controller = new AbortController();
       this.controller = controller;
       try {
-        const response = await fetch(new URL('/ranking', this.sharedApi), {
-          cache:'no-store', credentials:'omit', signal:controller.signal,
+        const response = await fetch(this.sharedApi, {
+          cache:'no-store', credentials:'omit', redirect:'error', signal:controller.signal,
         });
         if (!response.ok) throw new Error('Não foi possível carregar o ranking compartilhado.');
         const raw = await response.json();
@@ -236,7 +242,7 @@ export default {
       }
     },
     async run() {
-      if (this.busy) return;
+      if (!this.allowPilot || this.busy) return;
       this.groupSize = 0;
       this.started = this.busy = true;
       this.matches = [];
