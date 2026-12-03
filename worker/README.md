@@ -34,4 +34,6 @@ Para atualizar Rankings e Duelo na mesma coleta do Especial (janeiro a novembro 
 
     node scripts/update-utility-ranking.mjs --confirm-public-ranking --jan-nov-2026 --include-duels
 
-A coleta só começa se o Worker aceitar agregados. Não publica respostas brutas, Steam IDs, token nem o override local de jogador. Sem cache válido, a interface avisa e não recalcula. Não há cron nem dados da Leetify no Git.
+A coleta só começa se o Worker aceitar agregados. Não publica respostas brutas, Steam IDs, token nem a configuração local de jogador. Sem cache válido, a interface avisa e não recalcula. Não há cron nem dados da Leetify no Git.
+
+Para incluir um convidado aprovado no ranking público, salve no arquivo ignorado `.env.ranking-public.local` da raiz a configuração `RANKING_PUBLIC_TEAMMATE="link-ou-id-da-partida|SteamID64|jogador-de-referencia|apelido"`. O script confirma a identidade e o time no exemplo e só conta partidas do recorte em que o convidado estiver no mesmo time do jogador de referência. O arquivo fica fora do Git; apenas os agregados e o apelido entram no ranking. A configuração da prévia (`RANKING_LOCAL_TEAMMATE`) continua separada.

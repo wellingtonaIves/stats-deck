@@ -1,10 +1,21 @@
 import { readFile } from 'node:fs/promises';
+import { parseEnv } from 'node:util';
 import { loadLeetifyMatch, fetchLeetifyDetails, matchSignature, verifyMatch, parseMatchLink, matchKey } from '../src/leetify.mjs';
 import { discoverPremierLinks, fetchWithRateLimit, latestPremierMatches, rankUtility, rankingMetrics, rankingGroupSizes, matchesByGroupSize } from '../src/utility-ranking.mjs';
 import { cleanSnapshot, maxAge } from '../src/shared-ranking.mjs';
 import { canonicalSteamMap } from '../src/steam-maps.mjs';
 import { confirmLocalTeammate } from '../src/local-teammate.mjs';
 import { collectDuelPairs } from '../src/duel-leetify.mjs';
+
+async function readPublicTeammate() {
+  try {
+    const config = await readFile(new URL('../.env.ranking-public.local', import.meta.url), 'utf8');
+    return parseEnv(config).RANKING_PUBLIC_TEAMMATE;
+  } catch (error) {
+    if (error.code === 'ENOENT') return undefined;
+    throw error;
+  }
+}
 
 async function main() {
   const url = new URL('/ranking', process.env.RANKING_API_URL);
@@ -34,23 +45,28 @@ async function main() {
     if (waiting) console.log('Pausa por limite da Leetify; a consulta retoma sozinha.');
   }, (endpoint, options) => fetch(endpoint, { ...options, signal:AbortSignal.timeout(20000) }));
   const extras = new Map();
-  const invited = process.env.RANKING_LOCAL_TEAMMATE;
+  const localInvite = process.env.RANKING_LOCAL_TEAMMATE;
+  if (localInvite && !local) throw new Error('This teammate override is local-only.');
+  const invited = local ? localInvite : await readPublicTeammate();
   let searchTeammate;
   const verifiedTeammateMatches = new Set();
-  if (invited && !local) throw new Error('This teammate override is local-only.');
   if (invited) {
     const [link, steamId, anchor, player, ...rest] = invited.split('|');
     const id = parseMatchLink(link);
-    if (!id || rest.length) throw new Error('Invalid local teammate reference.');
+    if (!id || !/^\d{17}$/.test(steamId) || !anchor?.trim() || !player?.trim() || rest.length) {
+      throw new Error('Invalid teammate reference.');
+    }
     const detail = await fetchLeetifyDetails(id, undefined, request);
-    const candidates = matches.filter(match => matchSignature(match) === matchSignature(detail,true));
-    if (candidates.length !== 1) throw new Error('No unique match for the local teammate in the selected season.');
+    const candidates = referenceMatches.filter(match => matchSignature(match) === matchSignature(detail,true));
+    if (candidates.length !== 1) throw new Error('No unique match for the teammate reference.');
     const match = candidates[0];
     const result = confirmLocalTeammate(match,detail,{steamId,anchor,player});
-    match.players = result.players;
-    verifiedTeammateMatches.add(matchKey(match));
     searchTeammate = {steamId,anchor,player,allowAlias:true};
-    extras.set(matchKey(match),{id,rows:result.rows});
+    if (matches.includes(match)) {
+      match.players = result.players;
+      verifiedTeammateMatches.add(matchKey(match));
+      extras.set(matchKey(match),{id,rows:result.rows});
+    }
   }
   const rowsFor = (match,detail) => {
     const rows = verifyMatch(match,detail);
