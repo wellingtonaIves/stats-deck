@@ -1,3 +1,5 @@
+import { canonicalSteamMap, summarizeMaps } from './steam-maps.mjs';
+
 let snapshot;
 export async function readStats(endpoint, size) {
   if (!snapshot) {
@@ -13,7 +15,13 @@ export async function readStats(endpoint, size) {
   }
   const data = await snapshot;
   const key = endpoint === '/match' ? 'matches' : endpoint.slice('/match/'.length);
-  const rows = data.sizes[size] && data.sizes[size][key];
-  if (!Array.isArray(rows)) throw new Error('Arquivo de estatísticas incompatível.');
+  const groups = size === 0 && key === 'maps' ? [2, 3, 4, 5] : [size];
+  const lists = groups.map(group => data.sizes[group] && data.sizes[group][key]);
+  if (lists.some(list => !Array.isArray(list))) throw new Error('Arquivo de estatísticas incompatível.');
+  const rawRows = lists.flat();
+  const rows = key === 'maps' ? summarizeMaps(rawRows) : rawRows.map(row => {
+    const map = canonicalSteamMap(row.map);
+    return map === row.map ? row : { ...row, map };
+  });
   return { rows, demo: data.demo === true, updatedAt: data.updatedAt };
 }
