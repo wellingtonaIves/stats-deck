@@ -31,7 +31,7 @@
           </div>
           <div v-if="!showSpecial" class="meta-chip">
             <span>Tamanho do grupo</span>
-            <strong>{{ activeGroupSize || 'Todos' }}</strong>
+            <strong>{{ (showClutches ? clutchGroup : activeGroupSize) || 'Todos' }}</strong>
           </div>
         </div>
       </header>
@@ -83,18 +83,24 @@
             {{ view.label }}
           </button>
           <button type="button" class="view-tab" :class="{ 'is-active': showUtility }" :aria-pressed="showUtility"
-            @click="showUtility = true; showDuel = false">
+            @click="showUtility = true; showDuel = false; showClutches = false">
             Rankings
           </button>
           <button type="button" class="view-tab" :class="{ 'is-active': showDuel }" :aria-pressed="showDuel"
-            @click="showDuel = true; showUtility = false">
+            @click="showDuel = true; showUtility = false; showClutches = false">
             Duelo
+          </button>
+          <button type="button" class="view-tab"
+            :class="{ 'is-active': showClutches }" :aria-pressed="showClutches"
+            @click="showClutches = true; showUtility = false; showDuel = false">
+            Clutches
           </button>
         </div>
       </section>
 
       <UtilityRanking v-if="showUtility" />
       <DuelView v-else-if="showDuel" />
+      <ClutchRanking v-else-if="showClutches" :group-size="clutchGroup" @group-size="clutchGroup = $event" />
       <template v-else>
       <section class="card filters-card">
         <div class="filters-grid">
@@ -232,9 +238,10 @@
 import { readStats } from './stats';
 import UtilityRanking from './UtilityRanking.vue';
 import DuelView from './DuelView.vue';
+import ClutchRanking from './ClutchRanking.vue';
 import { dateSortValue, isLocalMatchDate } from './match-date.mjs';
 export default {
-  components: { UtilityRanking, DuelView },
+  components: { UtilityRanking, DuelView, ClutchRanking },
   data() {
     return {
       views: [
@@ -264,6 +271,8 @@ export default {
       dados: [],
       showUtility: false,
       showDuel: false,
+      showClutches: false,
+      clutchGroup: 0,
       filtro: '',
       tamanhoEstatistica: 5,
       endpointAtual: '/match',
@@ -300,9 +309,9 @@ export default {
     isDefaultView() {
       return this.endpointAtual === '/match';
     },
-    showSpecial() { return this.showUtility || this.showDuel; },
+    showSpecial() { return this.showUtility || this.showDuel || this.showClutches; },
     activeViewLabel() {
-      return this.showDuel ? 'Duelo' : this.showUtility ? 'Rankings' : this.currentView.label;
+      return this.showClutches ? 'Clutches' : this.showDuel ? 'Duelo' : this.showUtility ? 'Rankings' : this.currentView.label;
     },
     viewDescription() {
       return this.currentView.description;
@@ -489,6 +498,7 @@ export default {
     async buscarDados(endpoint) {
       this.showUtility = false;
       this.showDuel = false;
+      this.showClutches = false;
       this.endpointAtual = endpoint;
       this.loading = true;
       this.errorMessage = '';

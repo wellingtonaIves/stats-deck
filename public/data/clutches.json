@@ -1,0 +1,208 @@
+{
+  "matches": [
+    {
+      "date": "04/12/2026 21:47",
+      "map": "Mirage",
+      "score": "13:8",
+      "groupSize": 4,
+      "players": [
+        {
+          "name": "- AsX",
+          "wins": 1,
+          "losses": 1,
+          "saves": 0
+        },
+        {
+          "name": "DecoJunior",
+          "wins": 0,
+          "losses": 0,
+          "saves": 0
+        },
+        {
+          "name": "prqT",
+          "wins": 0,
+          "losses": 2,
+          "saves": 0
+        },
+        {
+          "name": "Feijoeiro",
+          "wins": 0,
+          "losses": 4,
+          "saves": 0
+        }
+      ]
+    },
+    {
+      "date": "04/12/2026 23:12",
+      "map": "Ancient",
+      "score": "13:9",
+      "groupSize": 4,
+      "players": [
+        {
+          "name": "- AsX",
+          "wins": 0,
+          "losses": 3,
+          "saves": 0
+        },
+        {
+          "name": "DecoJunior",
+          "wins": 0,
+          "losses": 1,
+          "saves": 0
+        },
+        {
+          "name": "Feijoeiro",
+          "wins": 0,
+          "losses": 0,
+          "saves": 0
+        },
+        {
+          "name": "prqT",
+          "wins": 2,
+          "losses": 1,
+          "saves": 0
+        }
+      ]
+    },
+    {
+      "date": "04/12/2026 23:49",
+      "map": "Nuke",
+      "score": "13:3",
+      "groupSize": 4,
+      "players": [
+        {
+          "name": "- AsX",
+          "wins": 1,
+          "losses": 7,
+          "saves": 0
+        },
+        {
+          "name": "DecoJunior",
+          "wins": 1,
+          "losses": 2,
+          "saves": 0
+        },
+        {
+          "name": "prqT",
+          "wins": 0,
+          "losses": 1,
+          "saves": 0
+        },
+        {
+          "name": "Feijoeiro",
+          "wins": 0,
+          "losses": 1,
+          "saves": 0
+        }
+      ]
+    },
+    {
+      "date": "05/12/2026 00:19",
+      "map": "Cache",
+      "score": "9:13",
+      "groupSize": 4,
+      "players": [
+        {
+          "name": "DecoJunior",
+          "wins": 0,
+          "losses": 5,
+          "saves": 0
+        },
+        {
+          "name": "- AsX",
+          "wins": 0,
+          "losses": 1,
+          "saves": 0
+        },
+        {
+          "name": "Feijoeiro",
+          "wins": 0,
+          "losses": 1,
+          "saves": 1
+        },
+        {
+          "name": "prqT",
+          "wins": 1,
+          "losses": 2,
+          "saves": 0
+        }
+      ]
+    },
+    {
+      "date": "05/12/2026 00:59",
+      "map": "Mirage",
+      "score": "8:13",
+      "groupSize": 5,
+      "players": [
+        {
+          "name": "prqT",
+          "wins": 1,
+          "losses": 3,
+          "saves": 0
+        },
+        {
+          "name": "- AsX",
+          "wins": 0,
+          "losses": 3,
+          "saves": 0
+        },
+        {
+          "name": "3fps",
+          "wins": 0,
+          "losses": 2,
+          "saves": 0
+        },
+        {
+          "name": "Feijoeiro",
+          "wins": 0,
+          "losses": 4,
+          "saves": 0
+        },
+        {
+          "name": "DecoJunior",
+          "wins": 0,
+          "losses": 1,
+          "saves": 0
+        }
+      ]
+    },
+    {
+      "date": "05/12/2026 01:31",
+      "map": "Nuke",
+      "score": "10:13",
+      "groupSize": 5,
+      "players": [
+        {
+          "name": "prqT",
+          "wins": 0,
+          "losses": 3,
+          "saves": 1
+        },
+        {
+          "name": "- AsX",
+          "wins": 0,
+          "losses": 1,
+          "saves": 0
+        },
+        {
+          "name": "3fps",
+          "wins": 0,
+          "losses": 2,
+          "saves": 0
+        },
+        {
+          "name": "Feijoeiro",
+          "wins": 1,
+          "losses": 0,
+          "saves": 1
+        },
+        {
+          "name": "DecoJunior",
+          "wins": 0,
+          "losses": 0,
+          "saves": 0
+        }
+      ]
+    }
+  ]
+}
