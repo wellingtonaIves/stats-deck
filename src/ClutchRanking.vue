@@ -2,12 +2,19 @@
   <section class="card clutch-card" aria-labelledby="clutch-title">
     <div class="clutch-head">
       <div>
-        <p class="section-kicker">Stats Deck · Premier</p>
+        <p class="section-kicker">Stats Deck · {{ archive === 'old' ? 'CS:GO histórico' : 'Premier' }}</p>
         <h2 id="clutch-title">Clutches</h2>
         <p class="section-description">Quando só sobrou você. Veja quem virou, perdeu ou saiu vivo.</p>
       </div>
-      <span class="status-pill">Fonte: demos do CS2</span>
+      <span class="status-pill">Fonte: demos do {{ archive === 'old' ? 'CS:GO' : 'CS2' }}</span>
     </div>
+    <div class="view-tabs" role="group" aria-label="Base de clutches">
+      <button type="button" class="view-tab" :class="{ 'is-active': archive === 'current' }"
+        :aria-pressed="archive === 'current'" @click="selectArchive('current')">Atual</button>
+      <button type="button" class="view-tab" :class="{ 'is-active': archive === 'old' }"
+        :aria-pressed="archive === 'old'" @click="selectArchive('old')">Old</button>
+    </div>
+    <p v-if="archive === 'old'" class="section-description old-note">Arquivo histórico de CS:GO</p>
     <label class="field clutch-filter">
       <span>Tamanho do grupo</span>
       <select :value="groupSize" @change="$emit('group-size', Number($event.target.value))">
@@ -51,28 +58,36 @@ import { summarizeClutches } from './demo-clutches.mjs';
 export default {
   props: { groupSize: { type: Number, required: true } },
   data: () => ({
-    loading: true, error: '', data: {matches: []},
+    loading: true, error: '', data: {matches: []}, archive: 'current', requestId: 0,
     categories: [{key:'wins',title:'Mais clutches ganhos'}, {key:'losses',title:'Mais clutches perdidos'}, {key:'saves',title:'Mais saves'}],
   }),
   computed: { summary() { return summarizeClutches(this.data, this.groupSize); } },
-  async mounted() {
+  mounted() { this.selectArchive('current'); },
+  methods: {
+    async selectArchive(archive) {
+      const requestId = ++this.requestId;
+      this.archive = archive;
+      this.loading = true;
+      this.error = '';
+      this.data = {matches: []};
     try {
-      const response = await fetch(new URL('data/clutches.json', document.baseURI), { cache: 'no-store' });
+      const response = await fetch(new URL(archive === 'old' ? 'data/clutches-old.json' : 'data/clutches.json', document.baseURI), { cache: 'no-store' });
       if (!response.ok) throw new Error('Unable to read local data');
       const data = await response.json();
       summarizeClutches(data);
-      this.data = data;
+      if (requestId === this.requestId) this.data = data;
     } catch {
-      this.error = 'Não foi possível carregar as estatísticas das demos.';
+      if (requestId === this.requestId) this.error = 'Não foi possível carregar as estatísticas das demos.';
     } finally {
-      this.loading = false;
+      if (requestId === this.requestId) this.loading = false;
     }
+    },
   },
 };
 </script>
 
 <style scoped>
-.clutch-card{padding:clamp(16px,3vw,26px);margin-top:16px}
+.old-note{margin-top:10px;line-height:1.6}.clutch-card{padding:clamp(16px,3vw,26px);margin-top:16px}
 .clutch-head,.clutch-board-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .clutch-head{flex-wrap:wrap}
 .clutch-head h2,.clutch-board h3{margin:4px 0}

@@ -4,7 +4,7 @@ export function summarizeClutches(data, groupSize = 0) {
   for (const m of data.matches) {
     if (!Number.isInteger(m.groupSize) || m.groupSize < 2 || m.groupSize > 5 ||
         !Array.isArray(m.players) || m.players.length !== m.groupSize) throw new Error('Invalid replay group');
-    const key = [m.date, m.map, m.score].join('|');
+    const key = m.id || [m.date, m.map, m.score].join('|');
     if (ids.has(key)) throw new Error('Duplicate replay');
     ids.add(key);
     const sameMatch = new Set();
